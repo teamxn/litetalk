@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LiteTalk Chat</title>
+</head>
+<body>
+
+<h2>LiteTalk Chat</h2>
+
+<div id="chatBox" style="height:300px; overflow:auto; border:1px solid black;"></div>
+
+<br>
+<input type="text" id="messageInput" placeholder="Type message">
+<button id="sendBtn">Send</button>
+<button id="logoutBtn">Logout</button>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } 
+  from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+  import { getDatabase, ref, push, onValue } 
+  from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAtdQrsDe_okedyX925StZegRq6WvFvXpw",
+    authDomain: "litetalk-19a3e.firebaseapp.com",
+    projectId: "litetalk-19a3e",
+    storageBucket: "litetalk-19a3e.firebasestorage.app",
+    messagingSenderId: "546701735326",
+    appId: "1:546701735326:web:97df4c7363287fcda3d28f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  const chatBox = document.getElementById("chatBox");
+
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      window.location.href = "index.html";
+    }
+  });
+
+  document.getElementById("sendBtn").onclick = () => {
+    const message = document.getElementById("messageInput").value;
+    const user = auth.currentUser;
+
+    if (message && user) {
+      push(ref(db, "messages"), {
+        email: user.email,
+        text: message,
+        time: Date.now()
+      });
+      document.getElementById("messageInput").value = "";
+    }
+  };
+
+  onValue(ref(db, "messages"), (snapshot) => {
+    chatBox.innerHTML = "";
+    snapshot.forEach(child => {
+      const data = child.val();
+      chatBox.innerHTML += "<p><b>" + data.email + ":</b> " + data.text + "</p>";
+    });
+  });
+
+  document.getElementById("logoutBtn").onclick = () => {
+    signOut(auth).then(() => {
+      window.location.href = "index.html";
+    });
+  };
+
+</script>
+
+</body>
+</html>

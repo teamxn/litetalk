@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LiteTalk Login</title>
+</head>
+<body>
+
+<h2>LiteTalk Login</h2>
+
+<input type="email" id="email" placeholder="Email"><br><br>
+<input type="password" id="password" placeholder="Password"><br><br>
+
+<button id="register">Register</button>
+<button id="login">Login</button>
+
+<p id="message"></p>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } 
+  from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAtdQrsDe_okedyX925StZegRq6WvFvXpw",
+    authDomain: "litetalk-19a3e.firebaseapp.com",
+    projectId: "litetalk-19a3e",
+    storageBucket: "litetalk-19a3e.firebasestorage.app",
+    messagingSenderId: "546701735326",
+    appId: "1:546701735326:web:97df4c7363287fcda3d28f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const message = document.getElementById("message");
+
+  document.getElementById("register").onclick = () => {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    createUserWithEmailAndPassword(auth, email, password)
+      .then(() => {
+        message.innerText = "Registered Successfully!";
+      })
+      .catch(error => {
+        message.innerText = error.message;
+      });
+  };
+
+  document.getElementById("login").onclick = () => {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    signInWithEmailAndPassword(auth, email, password)
+      .then(() => {
+        message.innerText = "Login Successful!";
+        window.location.href = "chat.html";
+      })
+      .catch(error => {
+        message.innerText = error.message;
+      });
+  };
+
+</script>
+
+</body>
+</html>
